@@ -103,6 +103,7 @@
       width: 0%;
       background: #FFD700;
       box-shadow: 0 0 6px #FFD700;
+      transition: width 0.08s linear;
     }
 
     .reel-bg-blur {
@@ -125,7 +126,7 @@
       padding: 22px 12px 68px;
       z-index: 2;
       display: block;
-      transition: transform 0.1s linear, opacity 0.35s ease;
+      transition: transform 0.12s linear, opacity 0.35s ease;
     }
 
     .reel-caption {
@@ -154,7 +155,7 @@
       margin-top: 2px;
     }
 
-    /* CABECERA: LOGO INTACTO Y MASCOTA/MOTO CON MAYOR ALTURA MISMO ANCHO */
+    /* CABECERA: LOGO INTACTO Y MASCOTA/MOTO NÍTIDA A TAMAÑO COMPLETO */
     .brand-header {
       display: flex;
       flex-direction: row;
@@ -190,23 +191,24 @@
       height: 285px;
       flex-shrink: 0;
       border-radius: 22px;
-      background: radial-gradient(circle, #241d00 0%, #080808 100%);
+      background: #090909;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       border: 3px solid #FFD700;
-      box-shadow: 0 0 34px rgba(255, 215, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.75);
-      padding: 4px;
+      box-shadow: 0 0 32px rgba(255, 215, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.75);
+      padding: 0;
     }
     .mascot-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center;
-      filter: brightness(1.08) contrast(1.05);
+      filter: contrast(1.06) saturate(1.05);
+      image-rendering: auto;
       display: block;
-      border-radius: 18px;
+      border-radius: 0;
     }
     @media (max-width: 460px) {
       .logo-circle {
@@ -229,6 +231,7 @@
       overflow: hidden;
       touch-action: manipulation;
       transition: transform 0.25s ease, box-shadow 0.25s ease;
+      z-index: 2;
     }
     .pkg-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 25px rgba(197, 160, 40, 0.4); }
     .pkg-card.popular {
@@ -239,6 +242,7 @@
       position: absolute; top: 15px; right: -25px; background: linear-gradient(90deg, #00E5FF, #0088FF);
       color: #fff; font-size: 10px; font-weight: 900; padding: 4px 28px; transform: rotate(45deg);
       text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      pointer-events: none;
     }
     .pkg-tickets { font-size: 32px; font-weight: 900; color: #F9E27D; }
     .pkg-card.popular .pkg-tickets { color: #000; }
@@ -269,7 +273,20 @@
     }
     .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 165, 0, 0.5); }
     .btn:disabled { background: #333 !important; color: #777 !important; cursor: not-allowed !important; box-shadow: none !important; transform: none !important; }
-    .btn-pkg { width: 100%; padding: 12px; border-radius: 20px; border: none; font-weight: 900; font-size: 14px; cursor: pointer; background: linear-gradient(90deg, #FFD700, #FFA500); color: #000; touch-action: manipulation; }
+    .btn-pkg {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 12px;
+      border-radius: 20px;
+      border: none;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #FFD700, #FFA500);
+      color: #000;
+      touch-action: manipulation;
+    }
     .pkg-card.popular .btn-pkg { background: #000; color: #fff; }
     .btn-sec { background: #222; color: #ccc; border: 1px solid #444; box-shadow: none; }
     .btn-sec:hover { background: #333; color: #fff; }
@@ -381,23 +398,23 @@
 
       <h2 style="color: #FFD700; text-align: center; margin: 25px 0 15px; font-weight: 800;">🔥 ELIGE TU PAQUETE</h2>
 
-      <div class="pkg-card" onclick="seleccionarPaquete(5)">
+      <div class="pkg-card" onclick="seleccionarPaquete(5, event)">
         <div class="pkg-tickets">5 <span style="font-size:16px;">TICKETS</span></div>
         <div class="pkg-price">$5 USD</div>
-        <button type="button" class="btn-pkg">GIRAR RULETA x5</button>
+        <button type="button" class="btn-pkg" onclick="seleccionarPaquete(5, event)">GIRAR RULETA x5</button>
       </div>
 
-      <div class="pkg-card" onclick="seleccionarPaquete(10)">
+      <div class="pkg-card" onclick="seleccionarPaquete(10, event)">
         <div class="pkg-tickets">10 <span style="font-size:16px;">TICKETS</span></div>
         <div class="pkg-price">$10 USD</div>
-        <button type="button" class="btn-pkg">GIRAR RULETA x10</button>
+        <button type="button" class="btn-pkg" onclick="seleccionarPaquete(10, event)">GIRAR RULETA x10</button>
       </div>
 
-      <div class="pkg-card popular" onclick="seleccionarPaquete(20)">
+      <div class="pkg-card popular" onclick="seleccionarPaquete(20, event)">
         <div class="badge-popular">MÁS POPULAR</div>
         <div class="pkg-tickets">20 <span style="font-size:16px;">TICKETS</span></div>
         <div class="pkg-price">$20 USD</div>
-        <button type="button" class="btn-pkg">GIRAR RULETA x20</button>
+        <button type="button" class="btn-pkg" onclick="seleccionarPaquete(20, event)">GIRAR RULETA x20</button>
       </div>
     </div>
 
@@ -612,7 +629,7 @@
     const STORAGE_KEYS = {
       OCCUPIED: 'thewin_ocupados_v1',
       ORDERS: 'thewin_ordenes_v1',
-      BASE_SOLD_8500: 'thewin_base_vendidos_8500_v4'
+      BASE_SOLD_8500: 'thewin_base_vendidos_8500_v7'
     };
 
     try {
@@ -621,9 +638,12 @@
       }
     } catch (e) {}
 
-    const supabaseClient = (window.supabase && SUPABASE_URL !== 'TU_SUPABASE_URL')
-      ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    let supabaseClient = null;
+    try {
+      if (window.supabase && SUPABASE_URL !== 'TU_SUPABASE_URL') {
+        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {}
 
     let ocupados = new Set();
     let vendidosExtraPrincipal = VENDIDOS_INICIALES_8500;
@@ -647,122 +667,4 @@
       if (idxMascota < rutasMascotaFallback.length) {
         imgEl.src = rutasMascotaFallback[idxMascota++];
       } else {
-        imgEl.parentElement.innerHTML = '<b style="color:#FFD700;padding:10px;">THE WIN</b>';
-      }
-    }
-
-    const listaPremiosVideo = [
-      {
-        img: "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/IMAGEN%20CELULAR.jpeg",
-        titulo: "📱 Teléfonos y Accesorios",
-        sub: "Premios instantáneos para ganadores"
-      },
-      {
-        img: "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/Moto%20imagen%20trasera.jpeg",
-        titulo: "🏍️ Moto en Exhibición",
-        sub: "Keeway Minnix 150 totalmente nueva"
-      },
-      {
-        img: "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/moto%20imagen%20principal.jpeg",
-        titulo: "🔥 Segundo Ángulo Moto",
-        sub: "Lista para rodar con papeles al día"
-      },
-      {
-        img: "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/ACCESORIOS.jpeg",
-        titulo: "🎒 Accesorios",
-        sub: "Equipamiento incluido con tu premio"
-      },
-      {
-        img: "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/MOTO.jpeg",
-        titulo: "🏁 Keeway Minnix 150",
-        sub: "Potencia y estilo lista para estrenar"
-      },
-      {
-        img: "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/Imagen%20de%20moto.jpeg",
-        titulo: "✨ Detalles de la Moto",
-        sub: "Tu próximo vehículo por solo $1 el ticket"
-      }
-    ];
-
-    let indiceReel = 0;
-    let progresoReel = 0;
-    const DURACION_FOTO_MS = 3500;
-    const TICK_MS = 50;
-
-    function cargarFotoReel(idx) {
-      indiceReel = ((idx % listaPremiosVideo.length) + listaPremiosVideo.length) % listaPremiosVideo.length;
-      progresoReel = 0;
-
-      const item = listaPremiosVideo[indiceReel];
-      const bgBlur = document.getElementById('reelBgBlur');
-      const mainImg = document.getElementById('reelMainImg');
-      const title = document.getElementById('reelTitle');
-      const sub = document.getElementById('reelSub');
-
-      if (bgBlur) bgBlur.src = item.img;
-      if (mainImg) {
-        mainImg.style.opacity = '0.35';
-        mainImg.style.transform = 'scale(1)';
-        mainImg.src = item.img;
-        mainImg.onload = () => {
-          mainImg.style.opacity = '1';
-        };
-      }
-      if (title) title.textContent = item.titulo;
-      if (sub) sub.textContent = item.sub;
-
-      listaPremiosVideo.forEach((_, i) => {
-        const fill = document.getElementById('reel-fill-' + i);
-        if (fill) {
-          fill.style.width = i < indiceReel ? '100%' : '0%';
-        }
-      });
-    }
-
-    function siguienteFotoReel() {
-      cargarFotoReel(indiceReel + 1);
-    }
-
-    function iniciarMotorReel() {
-      const bar = document.getElementById('reelProgressBar');
-      if (!bar) return;
-
-      bar.innerHTML = listaPremiosVideo.map((_, i) =>
-        `<div class="reel-seg"><div class="reel-seg-fill" id="reel-fill-${i}"></div></div>`
-      ).join('');
-
-      cargarFotoReel(0);
-
-      setInterval(() => {
-        progresoReel += TICK_MS;
-        const porcentaje = Math.min((progresoReel / DURACION_FOTO_MS) * 100, 100);
-        const fillActual = document.getElementById('reel-fill-' + indiceReel);
-        if (fillActual) fillActual.style.width = porcentaje + '%';
-
-        const mainImg = document.getElementById('reelMainImg');
-        if (mainImg) {
-          const escala = 1 + (porcentaje / 100) * 0.08;
-          mainImg.style.transform = `scale(${escala})`;
-        }
-
-        if (progresoReel >= DURACION_FOTO_MS) {
-          cargarFotoReel(indiceReel + 1);
-        }
-      }, TICK_MS);
-    }
-
-    function obtenerTotalVendidosPantalla() {
-      return Math.min(TOTAL_PANTALLA_PRINCIPAL, vendidosExtraPrincipal + ocupados.size);
-    }
-
-    async function cargarDatosSistema() {
-      try {
-        const savedBase = localStorage.getItem(STORAGE_KEYS.BASE_SOLD_8500);
-        vendidosExtraPrincipal = savedBase !== null
-          ? Math.max(0, parseInt(savedBase, 10) || 0)
-          : VENDIDOS_INICIALES_8500;
-
-        const localOcc = JSON.parse(localStorage.getItem(STORAGE_KEYS.OCCUPIED) || '[]');
-        const localOrd = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
-        ocupados = new Set(localOcc);
-        ordenes = Array.isArray(localOrd) ? localOrd : [];
+        imgEl.parentElement.innerHTML = '<b style="color:#FFD700;padding:
