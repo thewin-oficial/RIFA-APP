@@ -335,7 +335,7 @@
             <img src="https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/logo.jpeg" alt="Logo The Win" onerror="this.parentElement.innerHTML='<b>THE WIN</b>'">
           </div>
           <div class="mascot-box">
-            <img id="imgMascota" src="https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/mascota.jpn.jpeg" alt="Mascota The Win" onerror="probarOtraExtensionMascota(this)">
+            <img id="imgMascota" src="https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/Moto%20MIni.jpeg" alt="Moto Mini The Win" onerror="probarOtraExtensionMascota(this)">
           </div>
         </div>
 
@@ -366,9 +366,9 @@
           <b style="color: #FFD700;"><span id="vendidosGlobal">1500</span>/8500</b>
         </div>
         <div class="bar" style="margin-top: 10px;">
-          <div class="fill" id="fillGlobal" style="width: 100%;"></div>
+          <div class="fill" id="fillGlobal" style="width: 17.6%;"></div>
         </div>
-        <p id="porcGlobalTxt" style="text-align: center; margin: 8px 0 0; font-weight: 800; font-size: 13px; color: #FFD700;">100% VENDIDO</p>
+        <p id="porcGlobalTxt" style="text-align: center; margin: 8px 0 0; font-weight: 800; font-size: 13px; color: #FFD700;">17.6% VENDIDO</p>
       </div>
 
       <h2 style="color: #FFD700; text-align: center; margin: 25px 0 15px; font-weight: 800;">🔥 ELIGE TU PAQUETE</h2>
@@ -588,9 +588,8 @@
   <script>
     // --- CONFIGURACIÓN ---
     const TOTAL_BOLETOS = 7000;              // Ruleta y tabla sin modificar
-    const TOTAL_PANTALLA_PRINCIPAL = 8500;     // Capacidad total mostrada en pantalla principal
+    const TOTAL_PANTALLA_PRINCIPAL = 8500;     // Capacidad total en pantalla principal
     const VENDIDOS_INICIALES_8500 = 1500;      // 8500 - 7000 = 1500 ya vendidos de inicio
-    const META_BARRA_LLENA = 1500;             // Barra al 100% al llegar a 1500 vendidos
     const PRECIO_BOLETO = 1;
 
     const SUPABASE_URL = 'TU_SUPABASE_URL';
@@ -605,7 +604,7 @@
     const STORAGE_KEYS = {
       OCCUPIED: 'thewin_ocupados_v1',
       ORDERS: 'thewin_ordenes_v1',
-      BASE_SOLD_8500: 'thewin_base_vendidos_8500_v1'
+      BASE_SOLD_8500: 'thewin_base_vendidos_8500_v2'
     };
 
     try {
@@ -630,9 +629,9 @@
     let datosCliente = {};
 
     const rutasMascotaFallback = [
-      "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/mascota.jpeg",
-      "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/mascota.jpg",
-      "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/mascota.png"
+      "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/Moto%20Mini.jpeg",
+      "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/Moto%20MIni.jpg",
+      "https://raw.githubusercontent.com/thewin-oficial/IMAGENES-/main/Moto%20MIni.png"
     ];
     let idxMascota = 0;
 
@@ -790,16 +789,16 @@
 
     function actualizarProgresoGlobal() {
       const vendidos = obtenerTotalVendidosPantalla();
-      // Barra llena al 100% al llegar a 1500 vendidos
-      const pct = Math.min(100, (vendidos / META_BARRA_LLENA) * 100);
-      const pctTxt = pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(2);
+      // Porcentaje real sobre los 8500 números totales
+      const pct = Math.min(100, (vendidos / TOTAL_PANTALLA_PRINCIPAL) * 100);
+      const pctTxt = pct.toFixed(1);
 
       const elVendidos = document.getElementById('vendidosGlobal');
       const elFill = document.getElementById('fillGlobal');
       const elPct = document.getElementById('porcGlobalTxt');
 
       if (elVendidos) elVendidos.textContent = vendidos;
-      if (elFill) elFill.style.width = pct + '%';
+      if (elFill) elFill.style.width = pct.toFixed(1) + '%';
       if (elPct) elPct.textContent = `${pctTxt}% VENDIDO`;
     }
 
