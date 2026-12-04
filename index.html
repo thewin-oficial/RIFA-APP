@@ -293,8 +293,11 @@
     .form-group { margin-bottom: 14px; }
     .form-row { display: flex; gap: 10px; }
     .form-row .form-group { flex: 1; }
+    .phone-row { display: flex; gap: 8px; align-items: stretch; }
+    .phone-code-select { width: 148px; flex-shrink: 0; padding: 14px 10px; }
     label { font-size: 12px; color: #bbb; display: block; margin-bottom: 6px; font-weight: 600; }
     label span { color: #ff4d4d; }
+    .field-hint { display: block; font-size: 11px; color: #888; margin-top: 5px; }
     input, select { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #333; background: #111; color: #fff; font-size: 14px; outline: none; font-family: inherit; }
 
     .pago-card {
@@ -459,14 +462,40 @@
           <div class="form-group"><label>Nombre <span>*</span></label><input type="text" id="nombre" placeholder="Tu Nombre"></div>
           <div class="form-group"><label>Apellidos <span>*</span></label><input type="text" id="apellidos" placeholder="Tus Apellidos"></div>
         </div>
-        <div class="form-group"><label>Cédula de Identidad <span>*</span></label><input type="text" id="cedula" placeholder="Cédula / RUC"></div>
-        <div class="form-group"><label>Provincia <span>*</span></label>
-          <select id="provincia">
-            <option value="">Selecciona tu provincia...</option>
-            <option value="Azuay">Azuay</option><option value="Guayas">Guayas</option><option value="Pichincha">Pichincha</option><option value="Tungurahua">Tungurahua</option><option value="Manabí">Manabí</option><option value="Orellana">Orellana</option><option value="Otro">Otro</option>
-          </select>
+        <div class="form-group"><label>Cédula / Documento de Identidad <span>*</span></label><input type="text" id="cedula" placeholder="Cédula / DNI / Pasaporte / RUC"></div>
+        <div class="form-group"><label>País / Provincia o Ciudad <span>*</span></label><input type="text" id="provincia" placeholder="Ej: España (Madrid), Colombia (Bogotá), Guayas"></div>
+        <div class="form-group">
+          <label>Teléfono / WhatsApp (cualquier país) <span>*</span></label>
+          <div class="phone-row">
+            <select id="codigoPais" class="phone-code-select" onchange="alternarCodigoManual()">
+              <option value="+593">🇪🇨 +593 (Ecuador)</option>
+              <option value="+34">🇪🇸 +34 (España)</option>
+              <option value="+57">🇨🇴 +57 (Colombia)</option>
+              <option value="+1">🇺🇸/🇨🇦 +1 (EE.UU./Canadá)</option>
+              <option value="+52">🇲🇽 +52 (México)</option>
+              <option value="+51">🇵🇪 +51 (Perú)</option>
+              <option value="+56">🇨🇱 +56 (Chile)</option>
+              <option value="+54">🇦🇷 +54 (Argentina)</option>
+              <option value="+58">🇻🇪 +58 (Venezuela)</option>
+              <option value="+507">🇵🇦 +507 (Panamá)</option>
+              <option value="+506">🇨🇷 +506 (Costa Rica)</option>
+              <option value="+502">🇬🇹 +502 (Guatemala)</option>
+              <option value="+591">🇧🇴 +591 (Bolivia)</option>
+              <option value="+595">🇵🇾 +595 (Paraguay)</option>
+              <option value="+598">🇺🇾 +598 (Uruguay)</option>
+              <option value="+55">🇧🇷 +55 (Brasil)</option>
+              <option value="+44">🇬🇧 +44 (Reino Unido)</option>
+              <option value="+33">🇫🇷 +33 (Francia)</option>
+              <option value="+39">🇮🇹 +39 (Italia)</option>
+              <option value="+49">🇩🇪 +49 (Alemania)</option>
+              <option value="+351">🇵🇹 +351 (Portugal)</option>
+              <option value="MANUAL">🌍 Otro código</option>
+            </select>
+            <input type="tel" id="telefono" placeholder="Ej: 612345678 o 3001234567">
+          </div>
+          <input type="text" id="codigoPaisManual" class="hidden" style="margin-top: 8px;" placeholder="Escribe tu código de país, ej: +34 o +57">
+          <small class="field-hint">Elige el código de tu país y escribe tu número sin repetir el código.</small>
         </div>
-        <div class="form-group"><label>Teléfono / WhatsApp <span>*</span></label><input type="tel" id="telefono" placeholder="Ej: 0999622634"></div>
         <div class="form-group"><label>Correo electrónico <span>*</span></label><input type="email" id="email" placeholder="correo@ejemplo.com"></div>
 
         <button type="button" class="btn" onclick="irAMetodosPago()">IR A MÉTODOS DE PAGO ➔</button>
@@ -628,7 +657,7 @@
     const STORAGE_KEYS = {
       OCCUPIED: 'thewin_ocupados_v1',
       ORDERS: 'thewin_ordenes_v1',
-      BASE_SOLD_8500: 'thewin_base_vendidos_8500_v9'
+      BASE_SOLD_8500: 'thewin_base_vendidos_8500_v10'
     };
 
     try {
@@ -875,16 +904,63 @@
       mostrarPantalla('screen3');
     }
 
+    function alternarCodigoManual() {
+      const sel = document.getElementById('codigoPais');
+      const manualInput = document.getElementById('codigoPaisManual');
+      if (!sel || !manualInput) return;
+      const esManual = sel.value === 'MANUAL';
+      manualInput.classList.toggle('hidden', !esManual);
+      if (esManual) manualInput.focus();
+    }
+
+    function obtenerTelefonoInternacional() {
+      const sel = document.getElementById('codigoPais');
+      const manualInput = document.getElementById('codigoPaisManual');
+      const telRaw = document.getElementById('telefono').value.trim();
+
+      let codigo = sel ? sel.value : '+593';
+      if (codigo === 'MANUAL') {
+        codigo = manualInput ? manualInput.value.trim() : '';
+      }
+
+      if (!codigo) return { error: 'Selecciona o escribe el código de país de tu teléfono.' };
+      if (!codigo.startsWith('+')) {
+        codigo = '+' + codigo.replace(/^\+/, '');
+      }
+      if (!/^\+\d{1,4}$/.test(codigo)) {
+        return { error: 'Ingresa un código de país válido (ejemplo: +34, +57, +593).' };
+      }
+
+      let numeroLimpio = telRaw.replace(/[^\d]/g, '');
+      const digitosCodigo = codigo.replace(/[^\d]/g, '');
+      if (numeroLimpio.startsWith(digitosCodigo) && numeroLimpio.length > digitosCodigo.length + 5) {
+        numeroLimpio = numeroLimpio.slice(digitosCodigo.length);
+      }
+      if (numeroLimpio.length > 7 && numeroLimpio.startsWith('0')) {
+        numeroLimpio = numeroLimpio.slice(1);
+      }
+
+      if (numeroLimpio.length < 6) {
+        return { error: 'Ingresa un número de teléfono válido.' };
+      }
+
+      return { telefonoCompleto: `${codigo} ${numeroLimpio}` };
+    }
+
     function irAMetodosPago() {
       const nombre = document.getElementById('nombre').value.trim();
       const apellidos = document.getElementById('apellidos').value.trim();
       const cedula = document.getElementById('cedula').value.trim();
       const provincia = document.getElementById('provincia').value.trim();
-      const telefono = document.getElementById('telefono').value.trim();
+      const telResult = obtenerTelefonoInternacional();
       const email = document.getElementById('email').value.trim();
 
-      if (!nombre || !apellidos || !cedula || !provincia || !telefono || !email) {
+      if (!nombre || !apellidos || !cedula || !provincia || !email) {
         alert('Por favor completa todos los campos obligatorios (*).');
+        return;
+      }
+      if (telResult.error) {
+        alert(telResult.error);
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -892,7 +968,14 @@
         return;
       }
 
-      datosCliente = { nombre, apellidos, cedula, provincia, telefono, email };
+      datosCliente = {
+        nombre,
+        apellidos,
+        cedula,
+        provincia,
+        telefono: telResult.telefonoCompleto,
+        email
+      };
       const total = (boletosObtenidos.length * PRECIO_BOLETO).toFixed(2);
       document.getElementById('montoFinal').textContent = `$${total} USD`;
 
@@ -1096,8 +1179,9 @@
       const mensaje =
         `Hola THE WIN, acabo de realizar el pago de $${totalStr} USD.\n` +
         `Nombre: ${datosCliente.nombre} ${datosCliente.apellidos}\n` +
-        `Cédula: ${datosCliente.cedula}\n` +
-        `Provincia: ${datosCliente.provincia}\n` +
+        `Documento: ${datosCliente.cedula}\n` +
+        `Ubicación: ${datosCliente.provincia}\n` +
+        `WhatsApp comprador: ${datosCliente.telefono}\n` +
         `Boletos: ${boletosTxt}`;
 
       const btnWa = document.getElementById('whatsappBtn');
